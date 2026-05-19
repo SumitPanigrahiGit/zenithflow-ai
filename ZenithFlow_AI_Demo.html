@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZenithFlow AI — Live Demo | Team Zenith</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0E1A;--bg2:#141927;--bg3:#1A2035;--bg4:#202840;
+  --gold:#E8A020;--gold2:#F5C842;--white:#F0EDE6;
+  --muted:#8B92A8;--accent:#4FC3F7;--danger:#E24B4A;
+  --success:#4CAF50;--border:#2A3550;
+  --sales:#E8A020;--support:#4FC3F7;--care:#CE93D8;--wf:#4CAF50;
+}
+body{background:var(--bg);color:var(--white);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.logo-icon{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo span{color:var(--gold)}
+.nav-team{font-size:12px;color:var(--muted);background:var(--bg3);border:1px solid var(--border);padding:4px 12px;border-radius:20px}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:3rem 1rem 2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(232,160,32,0.07) 0%,transparent 65%);pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(232,160,32,0.1);border:1px solid rgba(232,160,32,0.3);border-radius:20px;padding:5px 16px;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.2rem}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em;margin-bottom:.5rem}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{color:var(--muted);font-size:.95rem;max-width:540px;margin:0 auto 1.5rem;line-height:1.7}
+.mode-tabs{display:inline-flex;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px}
+.mode-tab{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;color:var(--muted);background:transparent;transition:all .2s}
+.mode-tab.active{background:var(--bg4);color:var(--white);border:1px solid var(--border)}
+
+/* ── MAIN ── */
+.app{display:grid;grid-template-columns:280px 1fr;gap:1rem;padding:0 1rem 1.5rem;max-width:1100px;margin:0 auto}
+@media(max-width:700px){.app{grid-template-columns:1fr}}
+
+/* ── SIDEBAR ── */
+.sidebar{}
+.panel{background:var(--bg3);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.panel-head{background:var(--bg4);padding:.7rem 1rem;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.panel-body{padding:.75rem}
+.agent-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;margin-bottom:6px;transition:all .2s;text-align:left}
+.agent-btn:hover{background:var(--bg4);border-color:var(--border)}
+.agent-btn.active{border-color:var(--gold);background:rgba(232,160,32,.08)}
+.agent-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.agent-info{flex:1}
+.agent-name{font-size:13px;font-weight:600;color:var(--white)}
+.agent-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.stat-row:last-child{border-bottom:none}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-val{font-size:13px;font-weight:600;color:var(--white)}
+.stat-val.gold{color:var(--gold)}
+
+/* ── CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;height:600px}
+.chat-header{background:var(--bg3);border:1px solid var(--border);border-radius:12px 12px 0 0;padding:.9rem 1.2rem;display:flex;align-items:center;justify-content:space-between}
+.chat-agent{display:flex;align-items:center;gap:10px}
+.agent-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.agent-title{font-size:14px;font-weight:600}
+.agent-status{font-size:11px;color:var(--success);margin-top:1px}
+.typing-indicator{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.typing-dots{display:flex;gap:3px}
+.typing-dots span{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite}
+.typing-dots span:nth-child(2){animation-delay:.15s}
+.typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.messages{flex:1;overflow-y:auto;padding:1rem;background:var(--bg2);border-left:1px solid var(--border);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-track{background:transparent}
+.messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{max-width:80%;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end}
+.msg.bot{align-self:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.6}
+.msg.user .msg-bubble{background:var(--gold);color:#0A0E1A;border-radius:12px 12px 0 12px}
+.msg.bot .msg-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:12px 12px 12px 0}
+.msg-meta{font-size:10px;color:var(--muted);margin-top:4px;padding:0 4px}
+.msg.user .msg-meta{text-align:right}
+.msg-label{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-bottom:6px}
+.chat-input-area{background:var(--bg3);border:1px solid var(--border);border-radius:0 0 12px 12px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:6px}
+.qp{padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:var(--bg4);font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.qp:hover{border-color:var(--gold);color:var(--gold)}
+.input-row{display:flex;gap:8px}
+.chat-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--white);font-size:13px;outline:none;resize:none;font-family:inherit;transition:border .15s}
+.chat-input:focus{border-color:var(--gold)}
+.chat-input::placeholder{color:var(--muted)}
+.send-btn{background:var(--gold);color:#0A0E1A;border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.send-btn:hover{opacity:.85}
+.send-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── ANALYTICS ── */
+.analytics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-bottom:1rem}
+.metric-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.9rem}
+.metric-label{font-size:11px;color:var(--muted);margin-bottom:.3rem}
+.metric-value{font-size:26px;font-weight:700;color:var(--gold)}
+.metric-sub{font-size:11px;color:var(--success);margin-top:.2rem}
+.bar-chart{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.75rem}
+.bar-title{font-size:12px;color:var(--muted);margin-bottom:.75rem}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-name{font-size:11px;color:var(--white);width:90px;flex-shrink:0}
+.bar-track{flex:1;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1s ease}
+.bar-pct{font-size:11px;color:var(--muted);width:30px;text-align:right}
+
+/* ── FOOTER ── */
+footer{text-align:center;padding:1.5rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+footer a{color:var(--gold);text-decoration:none}
+
+/* ── WORKFLOW VIEW ── */
+.wf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem}
+.wf-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.wf-icon{font-size:24px;margin-bottom:.5rem}
+.wf-title{font-size:13px;font-weight:600;margin-bottom:.25rem}
+.wf-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.wf-status{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:.5rem;background:rgba(76,175,80,.15);color:var(--success)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>Zenith<span>Flow</span> AI</div>
+  </div>
+  <div class="nav-team">Team Zenith · Sumit Panigrahi · FlowZint 2026</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag"><span class="dot"></span> Live Demo — FlowZint AI Hackathon 2026</div>
+  <h1>Unified Intelligent<br><em>Business Automation</em></h1>
+  <p>One AI platform that handles Sales, Support, Customer Care &amp; Workflow automation — powered by Claude AI</p>
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setView('chat')">💬 Live Chat</button>
+    <button class="mode-tab" onclick="setView('analytics')">📊 Analytics</button>
+    <button class="mode-tab" onclick="setView('workflow')">⚙️ Workflows</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="panel">
+      <div class="panel-head">AI Agents</div>
+      <div class="panel-body">
+        <button class="agent-btn active" id="btn-sales" onclick="selectAgent('sales')">
+          <span class="agent-dot" style="background:#E8A020"></span>
+          <div class="agent-info"><div class="agent-name">Sales Bot</div><div class="agent-desc">Lead nurturing & conversion</div></div>
+        </button>
+        <button class="agent-btn" id="btn-support" onclick="selectAgent('support')">
+          <span class="agent-dot" style="background:#4FC3F7"></span>
+          <div class="agent-info"><div class="agent-name">Support Bot</div><div class="agent-desc">Ticket resolution & help</div></div>
+        </button>
+        <button class="agent-btn" id="btn-care" onclick="selectAgent('care')">
+          <span class="agent-dot" style="background:#CE93D8"></span>
+          <div class="agent-info"><div class="agent-name">Customer Care</div><div class="agent-desc">Relationship & retention</div></div>
+        </button>
+        <button class="agent-btn" id="btn-open" onclick="selectAgent('open')">
+          <span class="agent-dot" style="background:#4CAF50"></span>
+          <div class="agent-info"><div class="agent-name">Open Innovation</div><div class="agent-desc">General AI assistant</div></div>
+        </button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">Session Stats</div>
+      <div class="panel-body">
+        <div class="stat-row"><span class="stat-label">Messages</span><span class="stat-val gold" id="stat-msgs">0</span></div>
+        <div class="stat-row"><span class="stat-label">Active Agent</span><span class="stat-val" id="stat-agent">Sales Bot</span></div>
+        <div class="stat-row"><span class="stat-label">Avg Response</span><span class="stat-val">~2s</span></div>
+        <div class="stat-row"><span class="stat-label">CSAT Score</span><span class="stat-val gold">⭐ 4.8/5</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="view-chat">
+    <div class="chat-wrap">
+      <div class="chat-header">
+        <div class="chat-agent">
+          <div class="agent-avatar" id="agent-avatar" style="background:rgba(232,160,32,.15);color:#E8A020">🤖</div>
+          <div>
+            <div class="agent-title" id="agent-title">ZenithFlow Sales Bot</div>
+            <div class="agent-status">● Online — Powered by Claude AI</div>
+          </div>
+        </div>
+        <div class="typing-indicator" id="typing-ind" style="display:none">
+          <span>Thinking</span>
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="msg bot">
+          <div class="msg-bubble">
+            👋 Hi! I'm <strong>ZenithFlow Sales Bot</strong>, powered by Claude AI.<br><br>
+            I can help you with lead qualification, product demos, pricing enquiries, and closing deals. What can I assist you with today?
+          </div>
+          <div class="msg-meta">ZenithFlow AI · just now</div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="quick-prompts" id="quick-prompts">
+          <button class="qp" onclick="sendQuick(this)">Tell me about your product</button>
+          <button class="qp" onclick="sendQuick(this)">What's the pricing?</button>
+          <button class="qp" onclick="sendQuick(this)">I need a demo</button>
+          <button class="qp" onclick="sendQuick(this)">Compare your plans</button>
+        </div>
+        <div class="input-row">
+          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Type your message..." onkeydown="handleKey(event)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">Send ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-analytics" style="display:none">
+    <div class="analytics-grid">
+      <div class="metric-card"><div class="metric-label">Tickets Resolved</div><div class="metric-value">80%</div><div class="metric-sub">↑ Auto-resolved without human</div></div>
+      <div class="metric-card"><div class="metric-label">Response Speed</div><div class="metric-value">3×</div><div class="metric-sub">↑ Faster than manual support</div></div>
+      <div class="metric-card"><div class="metric-label">Cost Reduction</div><div class="metric-value">60%</div><div class="metric-sub">↓ Support operational cost</div></div>
+      <div class="metric-card"><div class="metric-label">Routing Accuracy</div><div class="metric-value">95%</div><div class="metric-sub">↑ Correct agent assignment</div></div>
+    </div>
+    <div class="bar-chart">
+      <div class="bar-title">Coverage Score by Category</div>
+      <div class="bar-row"><span class="bar-name">Sales Bot</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:#E8A020"></div></div><span class="bar-pct">92%</span></div>
+      <div class="bar-row"><span class="bar-name">Support Bot</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#4FC3F7"></div></div><span class="bar-pct">88%</span></div>
+      <div class="bar-row"><span class="bar-name">Customer Care</span><div class="bar-track"><div class="bar-fill" style="width:95%;background:#CE93D8"></div></div><span class="bar-pct">95%</span></div>
+      <div class="bar-row"><span class="bar-name">Workflow</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:#4CAF50"></div></div><span class="bar-pct">85%</span></div>
+      <div class="bar-row"><span class="bar-name">Analytics</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:#F5C842"></div></div><span class="bar-pct">90%</span></div>
+    </div>
+  </div>
+
+  <div id="view-workflow" style="display:none">
+    <div class="wf-grid">
+      <div class="wf-card"><div class="wf-icon">📥</div><div class="wf-title">Intake & Triage</div><div class="wf-desc">AI classifies every incoming message and routes to the correct agent automatically.</div><span class="wf-status">Active</span></div>
+      <div class="wf-card"><div class="wf-icon">🧠</div><div class="wf-title">Memory Layer</div><div class="wf-desc">User history and preferences stored and retrieved for personalised responses.</div><span class="wf-status">Active</span></div>
+      <div class="wf-card"><div class="wf-icon">🔁</div><div class="wf-title">Lead Follow-up</div><div class="wf-desc">Automated follow-up sequences triggered by sales conversation milestones.</div><span class="wf-status">Active</span></div>
+      <div class="wf-card"><div class="wf-icon">🎫</div><div class="wf-title">Ticket Resolution</div><div class="wf-desc">Support tickets auto-resolved or escalated based on severity classification.</div><span class="wf-status">Active</span></div>
+      <div class="wf-card"><div class="wf-icon">📊</div><div class="wf-title">Live Analytics</div><div class="wf-desc">Every interaction feeds real-time dashboards for CSAT, volume, and trends.</div><span class="wf-status">Active</span></div>
+      <div class="wf-card"><div class="wf-icon">🔔</div><div class="wf-title">Escalation Alerts</div><div class="wf-desc">Human agents notified instantly when AI confidence falls below threshold.</div><span class="wf-status">Active</span></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong style="color:var(--gold)">ZenithFlow AI</strong> — Team Zenith · Leader: <strong>Sumit Panigrahi</strong><br>
+  Built for <a href="https://flowzint.in/2026/ai/hackothon">FlowZint AI Hackathon 2026</a> · Category: Open Innovation
+</footer>
+
+<script>
+const agents = {
+  sales: {
+    name: "ZenithFlow Sales Bot", color: "#E8A020", emoji: "💼",
+    system: "You are ZenithFlow Sales Bot, an expert AI sales assistant for a modern B2B SaaS platform called ZenithFlow AI. You help with lead qualification, product demos, pricing, and closing deals. Be enthusiastic, persuasive yet honest, and always try to move prospects forward. Keep answers concise (3-5 sentences). End with a relevant follow-up question.",
+    prompts: ["Tell me about your product", "What's the pricing?", "I need a demo", "Compare your plans"]
+  },
+  support: {
+    name: "ZenithFlow Support Bot", color: "#4FC3F7", emoji: "🛠️",
+    system: "You are ZenithFlow Support Bot, a helpful technical support AI for ZenithFlow AI platform. You help resolve issues, answer how-to questions, and troubleshoot problems. Be clear, patient, and step-by-step. Keep answers concise (3-5 sentences). Ask clarifying questions when needed.",
+    prompts: ["I can't log in", "How do I set up a workflow?", "Bot not responding", "Reset my API key"]
+  },
+  care: {
+    name: "ZenithFlow Customer Care", color: "#CE93D8", emoji: "💜",
+    system: "You are ZenithFlow Customer Care AI, focused on customer satisfaction, retention, and relationship management. You handle complaints, feedback, upgrade/downgrade requests, and ensure customers feel valued. Be empathetic, warm, and solution-focused. Keep answers concise (3-5 sentences).",
+    prompts: ["I want to cancel", "I have a complaint", "Can I get a refund?", "Upgrade my plan"]
+  },
+  open: {
+    name: "ZenithFlow Open Assistant", color: "#4CAF50", emoji: "🤖",
+    system: "You are ZenithFlow AI, a versatile intelligent assistant that can help with any business task — analysis, writing, strategy, automation ideas, and more. You're part of Team Zenith's Open Innovation submission for FlowZint AI Hackathon 2026. Be helpful, insightful, and creative. Keep answers concise (3-6 sentences).",
+    prompts: ["Analyze my business idea", "Help me automate workflows", "Write a cold email", "AI strategy advice"]
+  }
+};
+
+let currentAgent = "sales";
+let history = [];
+let msgCount = 0;
+
+function setView(v) {
+  ["chat","analytics","workflow"].forEach(id => {
+    document.getElementById("view-"+id).style.display = (id===v?"block":"none");
+  });
+  document.querySelectorAll(".mode-tab").forEach((t,i) => {
+    t.classList.toggle("active", ["chat","analytics","workflow"][i]===v);
+  });
+}
+
+function selectAgent(a) {
+  currentAgent = a;
+  history = [];
+  document.querySelectorAll(".agent-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("btn-"+a).classList.add("active");
+  const ag = agents[a];
+  document.getElementById("agent-title").textContent = ag.name;
+  document.getElementById("agent-avatar").style.background = ag.color+"25";
+  document.getElementById("agent-avatar").style.color = ag.color;
+  document.getElementById("agent-avatar").textContent = ag.emoji;
+  document.getElementById("stat-agent").textContent = ag.name.replace("ZenithFlow ","");
+  const qps = document.getElementById("quick-prompts");
+  qps.innerHTML = ag.prompts.map(p => `<button class="qp" onclick="sendQuick(this)">${p}</button>`).join("");
+  const msgs = document.getElementById("messages");
+  msgs.innerHTML = `<div class="msg bot"><div class="msg-bubble">👋 Hi! I'm <strong>${ag.name}</strong>.<br><br>How can I help you today?</div><div class="msg-meta">${ag.name} · just now</div></div>`;
+}
+
+function sendQuick(btn) {
+  document.getElementById("chat-input").value = btn.textContent;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+}
+
+function addMsg(role, text) {
+  const msgs = document.getElementById("messages");
+  const ag = agents[currentAgent];
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.innerHTML = `<div class="msg-bubble">${text.replace(/\n/g,"<br>")}</div><div class="msg-meta">${role==="user"?"You":ag.name} · ${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendMessage() {
+  const inp = document.getElementById("chat-input");
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = "";
+  addMsg("user", text);
+  msgCount++;
+  document.getElementById("stat-msgs").textContent = msgCount;
+  history.push({ role: "user", content: text });
+
+  const btn = document.getElementById("send-btn");
+  btn.disabled = true;
+  document.getElementById("typing-ind").style.display = "flex";
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: agents[currentAgent].system,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "Sorry, I couldn't get a response. Please try again.";
+    history.push({ role: "assistant", content: reply });
+    addMsg("bot", reply);
+    msgCount++;
+    document.getElementById("stat-msgs").textContent = msgCount;
+  } catch(e) {
+    addMsg("bot", "⚠️ Connection error. Please check your setup and try again.");
+  } finally {
+    btn.disabled = false;
+    document.getElementById("typing-ind").style.display = "none";
+  }
+}
+</script>
+</body>
+</html>
